@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>গানের বই</title>
+<meta name="claude:search" content="A Bangla songbook builder. Add song lyrics with lyricist, composer, singer and a YouTube link, pick a chapter, and the app files each song alphabetically. It keeps three indexes (by chapter, by lyricist, and A to Z) and exports the whole book as an A4 PDF with a cover, indexes and one song per page. Lyrics book, gaaner boi, songbook maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf6f4,#151012);--ink:light-dark(#24161a,#f0e6e8);--mut:light-dark(#7a666c,#a9979c);--line:light-dark(#e8dcd9,#34282c);--card:light-dark(#fff,#1e1719);--pri:light-dark(#7a1f33,#ec9aab);--band:#5e1426;--acc:light-dark(#0d7675,#62d2cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;z-index:0;min-height:100vh;background:var(--bg)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+header{background:var(--band);color:#fff;padding:20px 16px 18px}
+.hw{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+header h1{margin:0;font:700 34px/1.1 "Noto Serif Bengali",serif}
+#stats{margin:6px 0 0;color:#f3d6dc;font-size:15px}
+.hact{display:flex;gap:8px;align-items:center}
+.hb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font-weight:600}
+.hb.solid{background:#fff;color:var(--band);border-color:#fff}
+#banner{max-width:760px;margin:12px auto 0;padding:0 16px;color:var(--mut);font-size:14px}
+#banner:empty{display:none}
+</style>
+<header>
+  <div class="hw">
+    <div>
+      <h1 id="btitle">গানের বই</h1>
+      <p id="stats">লোড হচ্ছে…</p>
+    </div>
+    <div class="hact">
+      <button class="hb" data-act="settings">সেটিংস</button>
+      <button class="hb solid" data-act="pdfopen">PDF</button>
+      <claude-share></claude-share>
+    </div>
+  </div>
+</header>
+<p id="banner"></p>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px 16px 120px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mut);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--bg)}
+#q{width:100%;margin:12px 0 4px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.grp{margin-top:20px}
+.grp h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--pri);font:700 19px/1.35 "Noto Serif Bengali",serif;color:var(--pri)}
+.grp h3 small{font:500 14px "Hind Siliguri";color:var(--mut);flex:none}
+.grp ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp li+li{border-top:1px solid var(--line)}
+.song{display:block;width:100%;text-align:start;border:0;background:none;padding:11px 14px;min-height:52px}
+.song b{display:block;font:600 17px/1.4 "Noto Serif Bengali",serif}
+.song span{display:block;color:var(--mut);font-size:14px}
+.none{margin:0;color:var(--mut);font-size:14px;padding:4px 2px}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+#fab{position:fixed;right:max(16px,calc(50% - 364px));bottom:20px;min-height:56px;padding:0 22px;border:0;border-radius:28px;background:var(--pri);color:var(--bg);font-weight:700;font-size:17px;box-shadow:0 6px 20px #0004}
+#fab:disabled{opacity:.5}
+</style>
+<main>
+  <div class="seg" role="group" aria-label="সূচিপত্র">
+    <button data-view="ch" aria-pressed="true">অধ্যায়</button>
+    <button data-view="ly" aria-pressed="false">গীতিকার</button>
+    <button data-view="az" aria-pressed="false">বর্ণানুক্রম</button>
+  </div>
+  <input id="q" type="search" placeholder="গান, গীতিকার বা কথা খুঁজুন" aria-label="খুঁজুন">
+  <div id="list"></div>
+</main>
+<button id="fab" data-act="add" disabled>+ গান যোগ</button>
+
+<style>
+#ov{position:fixed;inset:0;background:#0007;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#ov[hidden]{display:none}
+#sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 28px}
+@media(min-width:760px){#ov{align-items:center}#sheet{border-radius:18px}}
+#sheet h2{margin:0 0 12px;font:700 26px/1.25 "Noto Serif Bengali",serif}
+#sheet h3{margin:20px 0 8px;font-size:18px}
+label{display:block;margin:0 0 12px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--mut)}
+input:not([type=file]),select,textarea{display:block;width:100%;margin-top:5px;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;font-weight:400}
+textarea{font-family:"Noto Serif Bengali",serif;line-height:1.7;resize:vertical}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.acts button,.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.acts .pri,.btn.pri{background:var(--pri);color:var(--bg);border-color:var(--pri)}
+.acts .warn{color:#c0392b;border-color:#c0392b66}
+button:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--pri);font-size:14px;font-weight:600}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 12px;font-size:15px}
+.meta dt{color:var(--mut)}.meta dd{margin:0;font-weight:600}
+.ytb{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#c4302b;color:#fff;text-decoration:none;font-weight:600}
+.lyr{white-space:pre-wrap;font:17px/1.85 "Noto Serif Bengali",serif;margin:16px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.chr{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.chr span{flex:none;width:2em;color:var(--mut);text-align:end}
+.chr input{margin:0;flex:1}
+.chr button{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.addch{display:flex;gap:8px;margin-top:8px}.addch input{margin:0;flex:1}
+.addch button{flex:none;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+#prev{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+.pv{overflow:hidden;box-shadow:0 2px 10px #0003;border-radius:2px;background:#fff;flex:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:20;font-weight:600;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+</style>
+<div id="ov" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+</div>
+
+<style>
+#host{position:fixed;left:0;top:0;width:794px;z-index:-3;visibility:hidden;pointer-events:none}
+#stage{position:fixed;left:0;top:0;width:794px;z-index:-2;pointer-events:none}
+.pg{width:794px;height:1123px;background:#fff;color:#1d1316;position:relative;overflow:hidden;font-family:"Noto Serif Bengali",serif}
+.pc{position:absolute;left:72px;right:72px;top:70px;height:960px;overflow:hidden}
+.pf{position:absolute;left:72px;right:72px;bottom:38px;display:flex;justify-content:space-between;gap:20px;font:13px/1.4 "Hind Siliguri",sans-serif;color:#7d6c71;border-top:1px solid #e6d8db;padding-top:8px}
+.cover{background:#5e1426;color:#fff}
+.cover .pc{left:0;right:0;top:0;height:100%}
+.cover .pf{display:none}
+.cvw{position:absolute;inset:48px;border:2px solid #e9c9cf;padding:10px}
+.cvf{height:100%;border:1px solid #e9c9cf88;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.cvf h1{margin:28px 0 10px;font:700 58px/1.25 "Noto Serif Bengali",serif;color:#fff}
+.cvs{margin:0 0 26px;font-size:22px;color:#f3d6dc}
+.cvc{margin:56px 0 0;font:17px/1.7 "Hind Siliguri",sans-serif;color:#f3d6dc}
+.cvc b{font:700 22px "Noto Serif Bengali",serif;color:#fff}
+.cvn{margin:26px 0 0;font:15px "Hind Siliguri",sans-serif;color:#e9c9cf}
+.ih{font:700 32px/1.3 "Noto Serif Bengali",serif;color:#5e1426;margin:0 0 2px}
+.isub{font:15px/1.5 "Hind Siliguri",sans-serif;color:#7d6c71;margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid #5e1426}
+.ig{display:flex;align-items:flex-end;gap:8px;font:700 18px/1.5 "Noto Serif Bengali",serif;color:#5e1426;margin-top:16px;padding-bottom:3px}
+.ie{display:flex;align-items:flex-end;gap:8px;font:15.5px/1.85 "Noto Serif Bengali",serif;padding-left:22px}
+.ig .t,.ie .t{flex:0 1 auto}
+.ig .d,.ie .d{flex:1 1 30px;overflow:hidden;white-space:nowrap;color:#c4b2b7;font-size:13px;line-height:2.2}
+.ig .pn,.ie .pn{flex:none;font-family:"Hind Siliguri",sans-serif;font-weight:600}
+.co{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cn{font:600 20px "Hind Siliguri",sans-serif;color:#0d7675;margin-bottom:10px}
+.ct{font:700 44px/1.3 "Noto Serif Bengali",serif;color:#5e1426;margin-bottom:18px}
+.cc{margin-top:16px;font:16px "Hind Siliguri",sans-serif;color:#7d6c71}
+.sch{font:14px "Hind Siliguri",sans-serif;color:#0d7675;margin-bottom:6px}
+.stt{font:700 29px/1.35 "Noto Serif Bengali",serif;color:#1d1316}
+.stt span{color:#5e1426}
+.smeta{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px;font:15px/1.5 "Hind Siliguri",sans-serif}
+.smeta i{font-style:normal;color:#7d6c71}
+.sh .orn{text-align:center;margin:16px 0 18px}
+.ln{text-align:center;font:17.5px/1.8 "Noto Serif Bengali",serif}
+.ln.gap{margin-top:16px}
+.cont{font:13px "Hind Siliguri",sans-serif;color:#7d6c71;margin-bottom:12px}
+.ytw{margin-top:28px;padding-top:14px;border-top:1px dashed #d9c7cb}
+.yt{display:flex;align-items:center;gap:16px;color:#1d1316;text-decoration:none}
+.yt img{width:84px;height:84px;flex:none}
+.yt b{display:block;font:600 16px "Hind Siliguri",sans-serif;color:#5e1426}
+.yt small{display:block;font:12.5px/1.4 "Hind Siliguri",sans-serif;color:#7d6c71;word-break:break-all}
+</style>
+<div id="host"></div>
+<div id="stage"></div>
+
+<script>
+{
+const BN='০১২৩৪৫৬৭৮৯';
+const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let col;try{col=new Intl.Collator('bn',{sensitivity:'base',numeric:true})}catch(e){col=new Intl.Collator()}
+const cmp=(a,b)=>col.compare(a||'',b||'');
+const $=id=>document.getElementById(id);
+const DEF_CH=['গানের ভাষায় ফরিয়াদ','প্রভুর শানে শত গান','গানে গানে রাসূল মুহাম্মদ','আমার দেশের গান','দিবসের গান','কাফেলার গান','প্রেরণামূলক','গানে গানে আহ্বান','জাগরণী','জীবনের সাথে গানের খেয়া','গানের কথায় মানবতা','মা-বাবার স্মরণে'];
+const defBook=()=>({title:'গানের বই',subtitle:'',compiler:'',chapters:DEF_CH.map((n,i)=>({id:'c'+(i+1),name:n}))});
+function normBook(d){
+  const b=defBook();if(!d)return b;
+  for(const k of ['title','subtitle','compiler'])if(typeof d[k]==='string')b[k]=d[k];
+  if(Array.isArray(d.chapters)&&d.chapters.length)b.chapters=d.chapters.filter(c=>c&&c.id).map(c=>({id:String(c.id),name:String(c.name||'')}));
+  return b;
+}
+const S={songs:[],book:defBook(),view:'ch',q:'',db:null,mode:'loading',metaOk:false,dirty:true,pages:null,busy:false,lastCh:'',editCh:[]};
+const LS='gaanboi-v1';
+const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const firstLine=t=>(String(t||'').split('\n').find(l=>l.trim())||'').trim();
+const titleOf=s=>(s.title||'').trim()||firstLine(s.lyrics)||'শিরোনামহীন';
+const byT=(a,b)=>cmp(titleOf(a),titleOf(b));
+const safeUrl=u=>/^https:\/\/[^\s]+$/i.test(u||'')?u:'';
+function normYt(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/^http:/i,'https:')}
+const chName=id=>(S.book.chapters.find(c=>c.id===id)||{}).name||'অন্যান্য';
+function letterOf(t){const c=[...(t||'').trim()][0]||'';if(/[অ-হৎড়-য়]/.test(c))return c;if(/[a-z]/i.test(c))return c.toUpperCase();return'#'}
+
+function byChapter(list){
+  const ids=new Set(S.book.chapters.map(c=>c.id));
+  const gs=S.book.chapters.map(c=>({key:c.id,name:c.name,songs:list.filter(s=>s.chapter===c.id)}));
+  const orph=list.filter(s=>!ids.has(s.chapter));
+  if(orph.length)gs.push({key:'_o',name:'অন্যান্য',songs:orph});
+  gs.forEach(g=>g.songs.sort(byT));return gs;
+}
+function byLyricist(list){
+  const m=new Map();
+  list.forEach(s=>{const k=(s.lyricist||'').trim();if(!m.has(k))m.set(k,[]);m.get(k).push(s)});
+  const names=[...m.keys()].filter(Boolean).sort(cmp);
+  const gs=names.map(n=>({key:n,name:n,songs:m.get(n).sort(byT)}));
+  if(m.has(''))gs.push({key:'_n',name:'গীতিকারের নাম দেওয়া নেই',songs:m.get('').sort(byT)});
+  return gs;
+}
+function byLetter(list){
+  const sorted=[...list].sort(byT),gs=[],idx=new Map();
+  sorted.forEach(s=>{const L=letterOf(titleOf(s));if(!idx.has(L)){idx.set(L,{key:L,name:L==='#'?'অন্যান্য':L,songs:[]});gs.push(idx.get(L))}idx.get(L).songs.push(s)});
+  const o=gs.findIndex(g=>g.key==='#');if(o>-1)gs.push(gs.splice(o,1)[0]);
+  return gs;
+}
+
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function openSheet(html){$('sheet').innerHTML=html;$('ov').hidden=false;$('sheet').scrollTop=0}
+function closeSheet(){$('ov').hidden=true;$('sheet').innerHTML=''}
+
+function render(){
+  $('btitle').textContent=S.book.title||'গানের বই';
+  document.title=S.book.title||'গানের বই';
+  const used=new Set(S.songs.map(s=>s.chapter));
+  $('stats').textContent=S.mode==='loading'?'লোড হচ্ছে…':`${bn(S.songs.length)}টি গান · ${bn(S.book.chapters.length)}টি অধ্যায়`;
+  $('fab').disabled=S.mode==='loading';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+  const q=S.q.trim().toLowerCase();
+  const list=q?S.songs.filter(s=>[titleOf(s),s.lyricist,s.composer,s.singer,s.lyrics].join(' ').toLowerCase().includes(q)):S.songs;
+  if(S.mode!=='loading'&&!S.songs.length){$('list').innerHTML='<p class="empty">এখনো কোনো গান নেই।<br>নিচের “গান যোগ” বোতাম চেপে প্রথম গানটি যোগ করুন।</p>';return}
+  let gs=S.view==='ch'?byChapter(list):S.view==='ly'?byLyricist(list):byLetter(list);
+  if(q||S.view!=='ch')gs=gs.filter(g=>g.songs.length);
+  if(q&&!gs.length){$('list').innerHTML='<p class="empty">কিছু পাওয়া যায়নি।</p>';return}
+  const item=s=>{
+    const m=S.view==='ly'?[chName(s.chapter),s.singer&&'কণ্ঠ: '+s.singer]:[s.lyricist&&'কথা: '+s.lyricist,s.singer&&'কণ্ঠ: '+s.singer];
+    return `<li><button class="song" data-id="${esc(s.id)}"><b>${esc(titleOf(s))}</b><span>${esc(m.filter(Boolean).join(' · ')||' ')}</span></button></li>`;
+  };
+  $('list').innerHTML=gs.map(g=>`<section class="grp"><h3><span>${esc(g.name)}</span><small>${bn(g.songs.length)}টি</small></h3>${g.songs.length?'<ul>'+g.songs.map(item).join('')+'</ul>':'<p class="none">এখনো গান নেই</p>'}</section>`).join('');
+}
+function banner(t){$('banner').textContent=t||''}
+
+/* ---------- storage ---------- */
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({book:S.book,songs:S.songs}))}catch(e){toast('এই ব্রাউজারে সেভ করা গেল না')}}
+function localMode(){
+  S.mode='local';S.metaOk=true;
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){S.book=normBook(d.book);S.songs=Array.isArray(d.songs)?d.songs:[]}}catch(e){}
+  banner('অনলাইন সংরক্ষণ এখানে পাওয়া যায়নি, তাই গানগুলো শুধু এই ব্রাউজারে সেভ হচ্ছে। সেটিংস থেকে নিয়মিত ব্যাকআপ নিন।');
+  S.dirty=true;render();
+}
+function subscribe(db){
+  S.db=db;S.mode='db';render();
+  const t1=setTimeout(()=>banner('সার্ভারে এখনো পৌঁছানো যায়নি, দেখানো তথ্য পুরোনো হতে পারে।'),10000);
+  db.collection('songs').onSnapshot(snap=>{
+    S.songs=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+    if(!snap.metadata.fromCache){clearTimeout(t1);banner('')}
+    S.dirty=true;render();
+  },e=>{clearTimeout(t1);banner('গানের তালিকা আনা যাচ্ছে না। পরে আবার খুলে দেখুন।')});
+  db.doc('meta/book').onSnapshot(s=>{
+    if(s.exists)S.book=normBook(s.data());
+    if(s.exists||!s.metadata.fromCache)S.metaOk=true;
+    S.dirty=true;render();
+  },()=>{});
+}
+async function saveSong(song){
+  if(S.db)await S.db.doc('songs/'+song.id).set(song);
+  else{const i=S.songs.findIndex(s=>s.id===song.id);if(i>-1)S.songs[i]=song;else S.songs.push(song);persistLocal();S.dirty=true;render()}
+}
+async function deleteSong(id){
+  if(S.db)await S.db.doc('songs/'+id).delete();
+  else{S.songs=S.songs.filter(s=>s.id!==id);persistLocal();S.dirty=true;render()}
+}
+async function saveBook(b){
+  if(S.db)await S.db.doc('meta/book').set(b);
+  else{S.book=normBook(b);persistLocal();S.dirty=true;render()}
+}
+const errMsg=e=>e&&e.code==='invalid_argument'?'সংরক্ষণের অনুমতি নেই':e&&e.code==='quota_exceeded'?'জায়গা শেষ, কিছু গান মুছে আবার চেষ্টা করুন':'সংরক্ষণ হয়নি, আবার চেষ্টা করুন';
+
+/* ---------- sheets ---------- */
+const uniq=k=>[...new Set(S.songs.map(s=>(s[k]||'').trim()).filter(Boolean))].sort(cmp);
+const dl=(id,k)=>`<datalist id="${id}">${uniq(k).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+function formSheet(s){
+  s=s||{};const ch=s.chapter||S.lastCh;
+  openSheet(`<h2>${s.id?'গান সম্পাদনা':'নতুন গান'}</h2>
+<form id="sf" data-id="${esc(s.id||'')}">
+<label>অধ্যায় (গানের ধরন)<select id="f-ch"><option value="">বেছে নিন</option>${S.book.chapters.map(c=>`<option value="${esc(c.id)}"${c.id===ch?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+<label>গানের শিরোনাম <small>(খালি রাখলে প্রথম লাইনটিই শিরোনাম হবে)</small><input id="f-ti" value="${esc(s.title||'')}"></label>
+<div class="row3">
+<label>কথা<input id="f-ly" list="dl-ly" value="${esc(s.lyricist||'')}" autocomplete="off"></label>
+<label>সুর<input id="f-su" list="dl-su" value="${esc(s.composer||'')}" autocomplete="off"></label>
+<label>কণ্ঠ<input id="f-ko" list="dl-ko" value="${esc(s.singer||'')}" autocomplete="off"></label>
+</div>
+<label>ইউটিউব লিংক<input id="f-yt" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(s.youtube||'')}"></label>
+<label>গানের কথা<textarea id="f-tx" rows="12" placeholder="প্রতিটি লাইন নতুন লাইনে লিখুন। অন্তরার মাঝে একটি ফাঁকা লাইন রাখুন।">${esc(s.lyrics||'')}</textarea></label>
+<div class="acts"><button type="button" data-act="close">বাতিল</button><button class="pri" type="submit">সংরক্ষণ</button></div>
+</form>${dl('dl-ly','lyricist')}${dl('dl-su','composer')}${dl('dl-ko','singer')}`);
+}
+function songSheet(id){
+  const s=S.songs.find(x=>x.id===id);if(!s)return;
+  const rows=[['কথা',s.lyricist],['সুর',s.composer],['কণ্ঠ',s.singer]].filter(r=>r[1]);
+  const yt=safeUrl(s.youtube);
+  openSheet(`<span class="chip">${esc(chName(s.chapter))}</span><h2>${esc(titleOf(s))}</h2>
+${rows.length?`<dl class="meta">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:''}
+${yt?`<a class="ytb" href="${esc(yt)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg>ইউটিউবে শুনুন</a>`:''}
+<div class="lyr">${esc(s.lyrics||'')}</div>
+<div class="acts"><button class="warn" data-act="del" data-id="${esc(s.id)}">মুছুন</button><button data-act="close">বন্ধ</button><button class="pri" data-act="edit" data-id="${esc(s.id)}">সম্পাদনা</button></div>`);
+}
+function settingsSheet(){
+  const b=S.book;S.editCh=b.chapters.map(c=>({...c}));
+  openSheet(`<h2>বইয়ের তথ্য</h2>
+<form id="bf">
+<label>বইয়ের নাম<input id="b-ti" value="${esc(b.title)}"></label>
+<label>উপশিরোনাম <small>(ঐচ্ছিক)</small><input id="b-su" value="${esc(b.subtitle)}"></label>
+<label>সংকলক / সম্পাদক <small>(কভারে ছাপা হবে)</small><input id="b-co" value="${esc(b.compiler)}"></label>
+<h3>অধ্যায়সমূহ</h3>
+<p class="hint">ক্রম বদলাতে তীর চাপুন। যে অধ্যায়ে গান আছে সেটি মোছা যাবে না।</p>
+<div id="chs"></div>
+<div class="addch"><input id="b-new" placeholder="নতুন অধ্যায়ের নাম"><button type="button" data-act="addch">যোগ</button></div>
+<div class="acts"><button type="button" data-act="close">বাতিল</button><button class="pri" type="submit"${S.metaOk?'':' disabled'}>সংরক্ষণ</button></div>
+</form>
+<h3>ব্যাকআপ</h3>
+<p class="hint">সব গান ও বইয়ের তথ্য একটি ফাইলে নামিয়ে রাখুন। পরে সেই ফাইল দিয়ে সব ফেরত আনা যাবে।</p>
+<div class="acts" style="justify-content:flex-start"><button data-act="backup">ব্যাকআপ নামান</button><label class="btn" style="margin:0">ব্যাকআপ থেকে ফেরত আনুন<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`);
+  renderChs();
+}
+function renderChs(){
+  const box=$('chs');if(!box)return;
+  const cnt=id=>S.songs.filter(s=>s.chapter===id).length;
+  box.innerHTML=S.editCh.map((c,i)=>`<div class="chr"><span>${bn(i+1)}.</span><input data-ci="${i}" value="${esc(c.name)}" aria-label="অধ্যায় ${bn(i+1)}"><button type="button" data-act="up" data-i="${i}" aria-label="উপরে"${i?'':' disabled'}>↑</button><button type="button" data-act="down" data-i="${i}" aria-label="নিচে"${i<S.editCh.length-1?'':' disabled'}>↓</button><button type="button" data-act="rmch" data-i="${i}" aria-label="মুছুন"${cnt(c.id)?' disabled':''}>✕</button></div>`).join('');
+}
+function pdfSheet(){
+  const n=S.songs.length;
+  openSheet(`<h2>PDF বই</h2>
+<p class="hint">কভার, তিনটি সূচিপত্র (অধ্যায়, গীতিকার, বর্ণানুক্রম), তারপর প্রতিটি অধ্যায়ের শুরুর পাতা এবং প্রতিটি গান নতুন পাতায়। পাতা A4 সাইজের, সূচিতে পৃষ্ঠা নম্বর বসে যাবে। ইউটিউব লিংক থাকলে গানের নিচে QR কোড ছাপা হবে।</p>
+<label>মান<select id="p-q"><option value="1.6">সাধারণ (ছোট ফাইল)</option><option value="2.2" selected>ছাপার মান (বড় ফাইল)</option></select></label>
+<div class="acts"><button data-act="close">বন্ধ</button><button data-act="prev"${n?'':' disabled'}>প্রিভিউ</button><button class="pri" data-act="pdf"${n?'':' disabled'}>PDF ডাউনলোড</button></div>
+<p id="pst" class="hint" style="margin-top:12px">${n?'':'আগে কিছু গান যোগ করুন।'}</p>
+<div id="prev"></div>`);
+}
+const setSt=t=>{const p=$('pst');if(p)p.textContent=t};
+
+/* ---------- book layout ---------- */
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+let libP;
+const loadJs=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
+const ensureLibs=()=>libP||(libP=Promise.all(LIBS.map(loadJs)).catch(e=>{libP=null;throw e}));
+async function fontsReady(){
+  try{await Promise.all(['400 17px "Noto Serif Bengali"','700 29px "Noto Serif Bengali"','600 18px "Noto Serif Bengali"','400 15px "Hind Siliguri"','600 15px "Hind Siliguri"'].map(f=>document.fonts.load(f,'অআকখগ')));await document.fonts.ready}catch(e){}
+}
+const ORN=c=>`<svg width="170" height="14" viewBox="0 0 170 14" aria-hidden="true"><path d="M0 7h70M100 7h70" stroke="${c}" stroke-width="1"/><circle cx="75" cy="7" r="1.8" fill="${c}"/><circle cx="95" cy="7" r="1.8" fill="${c}"/><path d="M85 1l6 6-6 6-6-6z" fill="${c}"/></svg>`;
+const DOTS='. '.repeat(90);
+function qr(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createDataURL(4,0)}catch(e){return''}}
+
+async function buildBook(){
+  setSt('বই সাজানো হচ্ছে…');
+  await ensureLibs();await fontsReady();
+  const host=$('host');host.innerHTML='';
+  const pages=[];let cur;
+  const mk=(cls,html)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;return d};
+  function newPage(label,cls){
+    const pg=mk('pg'+(cls?' '+cls:''),'<div class="pc"></div><div class="pf"><span></span><span></span></div>');
+    host.appendChild(pg);cur=pg.firstChild;pages.push({el:pg,label});
+  }
+  const over=()=>cur.scrollHeight>cur.clientHeight+1;
+  function put(node,onBreak){
+    cur.appendChild(node);
+    if(over()&&cur.childNodes.length>1){cur.removeChild(node);newPage(pages[pages.length-1].label);if(onBreak)onBreak();cur.appendChild(node)}
+  }
+  const gs=byChapter(S.songs).filter(g=>g.songs.length);
+  const num=new Map();let n=0;gs.forEach(g=>g.songs.forEach(s=>num.set(s.id,++n)));
+  const entry=s=>mk('ie',`<span class="t">${bn(num.get(s.id))}. ${esc(titleOf(s))}</span><span class="d">${DOTS}</span><span class="pn" data-s="${esc(s.id)}">০০০</span>`);
+  const head=(html)=>mk('ig',html);
+  function index(title,sub,groups,withPage){
+    newPage(title);put(mk('ih',esc(title)));put(mk('isub',esc(sub)));
+    groups.forEach((g,gi)=>{
+      const blk=mk('blk');
+      blk.appendChild(withPage?head(`<span class="t">${bn(gi+1)}. ${esc(g.name)}</span><span class="d">${DOTS}</span><span class="pn" data-ch="${esc(g.key)}">০০০</span>`):head(`<span class="t">${esc(g.name)}</span>`));
+      blk.appendChild(entry(g.songs[0]));put(blk);
+      g.songs.slice(1).forEach(s=>put(entry(s)));
+    });
+  }
+  const b=S.book;
+  newPage('','cover');
+  cur.innerHTML=`<div class="cvw"><div class="cvf">${ORN('#e9c9cf')}<h1>${esc(b.title||'গানের বই')}</h1>${b.subtitle?`<p class="cvs">${esc(b.subtitle)}</p>`:''}${ORN('#e9c9cf')}${b.compiler?`<p class="cvc">সংকলন ও সম্পাদনা<br><b>${esc(b.compiler)}</b></p>`:''}<p class="cvn">${bn(n)}টি গান · ${bn(gs.length)}টি অধ্যায়</p></div></div>`;
+  index('সূচিপত্র','অধ্যায় অনুযায়ী, প্রতিটি অধ্যায়ের গান বর্ণানুক্রমে',gs,true);
+  index('গীতিকার সূচি','গীতিকারের নাম বর্ণানুক্রমে, প্রত্যেকের নিচে তাঁর লেখা গান',byLyricist(S.songs),false);
+  index('বর্ণানুক্রমিক সূচি','অধ্যায় নির্বিশেষে সব গান বর্ণানুক্রমে',byLetter(S.songs),false);
+  const chPage={},sPage={};
+  gs.forEach((g,gi)=>{
+    newPage(g.name);chPage[g.key]=pages.length;
+    cur.innerHTML=`<div class="co"><div class="cn">অধ্যায় ${bn(gi+1)}</div><div class="ct">${esc(g.name)}</div>${ORN('#5e1426')}<div class="cc">${bn(g.songs.length)}টি গান</div></div>`;
+    g.songs.forEach(s=>{
+      newPage(g.name);sPage[s.id]=pages.length;
+      const t=titleOf(s);
+      const meta=[['কথা',s.lyricist],['সুর',s.composer],['কণ্ঠ',s.singer]].filter(r=>(r[1]||'').trim()).map(r=>`<span><i>${r[0]}:</i> ${esc(r[1])}</span>`).join('');
+      put(mk('sh',`<div class="sch">অধ্যায় ${bn(gi+1)} · ${esc(g.name)}</div><div class="stt"><span>${bn(num.get(s.id))}.</span> ${esc(t)}</div>${meta?`<div class="smeta">${meta}</div>`:''}<div class="orn">${ORN('#5e1426')}</div>`));
+      const cont=()=>cur.appendChild(mk('cont',esc(t)+' (পরের অংশ)'));
+      let gap=false,first=true;
+      String(s.lyrics||'').replace(/\r/g,'').split('\n').forEach(L=>{
+        if(!L.trim()){gap=!first;return}
+        const d=mk('ln'+(gap?' gap':''));d.textContent=L.trim();put(d,cont);gap=false;first=false;
+      });
+      const yt=safeUrl(s.youtube);
+      if(yt){const src=qr(yt);put(mk('ytw',`<a class="yt" href="${esc(yt)}">${src?`<img src="${src}" alt="">`:''}<span><b>গানটি শুনুন</b><small>${esc(yt)}</small></span></a>`),cont)}
+    });
+  });
+  host.querySelectorAll('[data-s]').forEach(x=>x.textContent=bn(sPage[x.dataset.s]||''));
+  host.querySelectorAll('[data-ch]').forEach(x=>x.textContent=bn(chPage[x.dataset.ch]||''));
+  pages.forEach((p,i)=>{if(!i)return;const f=p.el.lastChild;f.firstChild.textContent=p.label||b.title;f.lastChild.textContent=bn(i+1)});
+  S.pages=pages;S.dirty=false;
+  return pages;
+}
+function showPreview(pages){
+  const box=$('prev');if(!box)return;
+  const w=Math.min(box.clientWidth||320,360),k=w/794;box.innerHTML='';
+  pages.forEach(p=>{const wr=document.createElement('div');wr.className='pv';wr.style.width=w+'px';wr.style.height=Math.round(1123*k)+'px';const c=p.el.cloneNode(true);c.style.transform=`scale(${k})`;c.style.transformOrigin='0 0';wr.appendChild(c);box.appendChild(wr)});
+}
+async function preview(){
+  if(S.busy)return;S.busy=true;
+  try{const p=await buildBook();showPreview(p);setSt(`মোট ${bn(p.length)} পাতা। ঠিক থাকলে “PDF ডাউনলোড” চাপুন।`)}
+  catch(e){setSt('বই সাজানো গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')}
+  S.busy=false;
+}
+const fname=t=>(String(t||'').replace(/[^\p{L}\p{M}\p{N} _.-]/gu,'').trim()||'gaan-boi');
+async function exportPdf(btn){
+  if(S.busy)return;
+  let dlc=null;try{dlc=window.claude?await claude.use('downloads'):null}catch(e){}
+  if(!dlc){setSt('এখানে ফাইল ডাউনলোড চালু নেই। পেজটি claude.ai-তে ব্রাউজারে খুলে চেষ্টা করুন।');return}
+  S.busy=true;btn.disabled=true;
+  const host=$('host'),stage=$('stage');let pages;
+  try{
+    pages=S.dirty||!S.pages?await buildBook():S.pages;
+    const scale=+(($('p-q')||{}).value||2),qual=scale>2?0.9:0.82;
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
+    const k=210/794;window.scrollTo(0,0);host.remove();
+    const opt={scale,backgroundColor:'#ffffff',logging:false,windowWidth:1000,windowHeight:1300,scrollX:0,scrollY:0,ignoreElements:e=>e.id==='app'};
+    try{
+      stage.appendChild(pages[0].el);await html2canvas(pages[0].el,Object.assign({},opt,{scale:.3}));
+      for(let i=0;i<pages.length;i++){
+        const pg=pages[i].el;stage.innerHTML='';stage.appendChild(pg);
+        setSt(`পাতা ${bn(i+1)} / ${bn(pages.length)} তৈরি হচ্ছে…`);
+        const c=await html2canvas(pg,opt);
+        if(i)pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg',qual),'JPEG',0,0,210,297,undefined,'FAST');
+        const pr=pg.getBoundingClientRect();
+        pg.querySelectorAll('a.yt').forEach(a=>{const r=a.getBoundingClientRect();pdf.link((r.left-pr.left)*k,(r.top-pr.top)*k,r.width*k,r.height*k,{url:a.href})});
+        c.width=c.height=0;await new Promise(r=>setTimeout(r,0));
+      }
+    }finally{stage.innerHTML='';pages.forEach(p=>host.appendChild(p.el));document.body.appendChild(host)}
+    setSt('ফাইল তৈরি। সেভ করার অনুমতি দিন…');
+    const blob=pdf.output('blob');
+    try{await dlc.save({filename:fname(S.book.title)+'.pdf',data:blob});setSt(`PDF সেভ হয়েছে (${bn(pages.length)} পাতা)।`)}
+    catch(e){const c=e&&e.code;setSt(c==='declined'?'সেভ বাতিল করা হয়েছে।':c==='rate_limited'?'একটু পরে আবার চেষ্টা করুন।':c==='host_unavailable'?'এই অ্যাপ থেকে ফাইল সেভ করা যাচ্ছে না। ব্রাউজারে বা কম্পিউটারে খুলে চেষ্টা করুন।':'সেভ করা গেল না।')}
+  }catch(e){setSt('PDF তৈরি করা গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')}
+  S.busy=false;btn.disabled=false;
+}
+
+/* ---------- backup ---------- */
+async function backup(){
+  let dlc=null;try{dlc=window.claude?await claude.use('downloads'):null}catch(e){}
+  if(!dlc){toast('এখানে ডাউনলোড চালু নেই');return}
+  const data=JSON.stringify({app:'gaan-boi',v:1,book:S.book,songs:S.songs},null,1);
+  try{await dlc.save({filename:'gaan-boi-backup.json',data});toast('ব্যাকআপ সেভ হয়েছে')}catch(e){if(e&&e.code!=='declined')toast('ব্যাকআপ সেভ হয়নি')}
+}
+async function restore(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){toast('ফাইলটি পড়া গেল না');return}
+  if(!d||!Array.isArray(d.songs)){toast('এটি এই অ্যাপের ব্যাকআপ ফাইল নয়');return}
+  closeSheet();toast('ফেরত আনা হচ্ছে…');
+  try{
+    if(d.book)await saveBook(normBook(d.book));
+    const keys=['title','lyrics','lyricist','composer','singer','youtube','chapter','created','updated'];
+    let c=0;
+    for(const s of d.songs){if(!s||!s.lyrics)continue;const o={id:String(s.id||newId())};keys.forEach(k=>{if(s[k]!=null)o[k]=s[k]});await saveSong(o);c++}
+    toast(`${bn(c)}টি গান ফেরত আনা হয়েছে`);
+  }catch(e){toast(errMsg(e))}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  if(e.target===$('ov')){closeSheet();return}
+  const v=e.target.closest('[data-view]');if(v){S.view=v.dataset.view;render();return}
+  const sg=e.target.closest('.song');if(sg){songSheet(sg.dataset.id);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act,i=+a.dataset.i;
+  if(act==='close')closeSheet();
+  else if(act==='add')formSheet();
+  else if(act==='edit')formSheet(S.songs.find(s=>s.id===a.dataset.id));
+  else if(act==='del'){
+    if(!a.dataset.sure){a.dataset.sure='1';a.textContent='নিশ্চিত? আবার চাপুন';return}
+    a.disabled=true;try{await deleteSong(a.dataset.id);closeSheet();toast('গানটি মুছে ফেলা হয়েছে')}catch(err){a.disabled=false;toast(errMsg(err))}
+  }
+  else if(act==='settings')settingsSheet();
+  else if(act==='pdfopen')pdfSheet();
+  else if(act==='prev')preview();
+  else if(act==='pdf')exportPdf(a);
+  else if(act==='backup')backup();
+  else if(act==='addch'){const inp=$('b-new');const nm=inp.value.trim();if(!nm)return;S.editCh.push({id:'c'+Date.now().toString(36),name:nm});inp.value='';renderChs()}
+  else if(act==='up'&&i>0){[S.editCh[i-1],S.editCh[i]]=[S.editCh[i],S.editCh[i-1]];renderChs()}
+  else if(act==='down'&&i<S.editCh.length-1){[S.editCh[i+1],S.editCh[i]]=[S.editCh[i],S.editCh[i+1]];renderChs()}
+  else if(act==='rmch'){S.editCh.splice(i,1);renderChs()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;render()}
+  else if(e.target.dataset&&e.target.dataset.ci!=null)S.editCh[+e.target.dataset.ci].name=e.target.value;
+});
+document.addEventListener('change',e=>{if(e.target.id==='imp'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeSheet()});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,btn=f.querySelector('[type=submit]');
+  if(f.id==='sf'){
+    const lyrics=$('f-tx').value.replace(/\s+$/,''),chapter=$('f-ch').value;
+    if(!chapter){toast('অধ্যায় বেছে নিন');$('f-ch').focus();return}
+    if(!lyrics.trim()){toast('গানের কথা লিখুন');$('f-tx').focus();return}
+    const old=S.songs.find(s=>s.id===f.dataset.id);
+    const song={id:old?old.id:newId(),title:$('f-ti').value.trim(),lyrics,lyricist:$('f-ly').value.trim(),composer:$('f-su').value.trim(),singer:$('f-ko').value.trim(),youtube:normYt($('f-yt').value),chapter,created:old&&old.created||Date.now(),updated:Date.now()};
+    btn.disabled=true;
+    try{await saveSong(song);S.lastCh=chapter;closeSheet();toast(old?'পরিবর্তন সংরক্ষিত':'গানটি “'+chName(chapter)+'” অধ্যায়ে যোগ হয়েছে')}
+    catch(err){btn.disabled=false;toast(errMsg(err))}
+  }else if(f.id==='bf'){
+    const chapters=S.editCh.map(c=>({id:c.id,name:c.name.trim()})).filter(c=>c.name);
+    if(!chapters.length){toast('অন্তত একটি অধ্যায় রাখুন');return}
+    const book={title:$('b-ti').value.trim()||'গানের বই',subtitle:$('b-su').value.trim(),compiler:$('b-co').value.trim(),chapters};
+    btn.disabled=true;
+    try{await saveBook(book);closeSheet();toast('বইয়ের তথ্য সংরক্ষিত')}catch(err){btn.disabled=false;toast(errMsg(err))}
+  }
+});
+
+render();
+(async()=>{
+  if(!window.claude||!claude.use){localMode();return}
+  let db=null;try{db=await claude.use('db')}catch(e){}
+  if(db)subscribe(db);else localMode();
+})();
+}
+</script>
+</body>
+</html>
