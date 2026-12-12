@@ -418,10 +418,14 @@ async function preview(){
   catch(e){setSt('বই সাজানো গেল না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')}
   S.busy=false;
 }
+async function getSaver(){
+  if(window.claude&&claude.use){try{const d=await claude.use('downloads');return d}catch(e){return null}}
+  return{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+}
 const fname=t=>(String(t||'').replace(/[^\p{L}\p{M}\p{N} _.-]/gu,'').trim()||'gaan-boi');
 async function exportPdf(btn){
   if(S.busy)return;
-  let dlc=null;try{dlc=window.claude?await claude.use('downloads'):null}catch(e){}
+  const dlc=await getSaver();
   if(!dlc){setSt('এখানে ফাইল ডাউনলোড চালু নেই। পেজটি claude.ai-তে ব্রাউজারে খুলে চেষ্টা করুন।');return}
   S.busy=true;btn.disabled=true;
   const host=$('host'),stage=$('stage');let pages;
@@ -454,7 +458,7 @@ async function exportPdf(btn){
 
 /* ---------- backup ---------- */
 async function backup(){
-  let dlc=null;try{dlc=window.claude?await claude.use('downloads'):null}catch(e){}
+  const dlc=await getSaver();
   if(!dlc){toast('এখানে ডাউনলোড চালু নেই');return}
   const data=JSON.stringify({app:'gaan-boi',v:1,book:S.book,songs:S.songs},null,1);
   try{await dlc.save({filename:'gaan-boi-backup.json',data});toast('ব্যাকআপ সেভ হয়েছে')}catch(e){if(e&&e.code!=='declined')toast('ব্যাকআপ সেভ হয়নি')}

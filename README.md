@@ -6,4 +6,4 @@ A Bangla songbook builder. Add lyrics with কথা, সুর, কণ্ঠ an
 - PDF export (A4): cover, three indexes with page numbers, a page for each chapter, one song per page, QR code for each YouTube link
 - Backup and restore as JSON
 
-Single file: `index.html`. Inside Claude it saves to the artifact's database; opened anywhere else it saves in the browser (localStorage), and PDF download needs the Claude artifact's downloads feature.
+Single file: `index.html`. Inside Claude it saves to the artifact's database; opened anywhere else it saves in the browser (localStorage) (back up regularly).
