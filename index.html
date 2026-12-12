@@ -328,7 +328,7 @@ function renderChs(){
 function pdfSheet(){
   const n=S.songs.length;
   openSheet(`<h2>PDF বই</h2>
-<p class="hint">কভার, তিনটি সূচিপত্র (অধ্যায়, গীতিকার, বর্ণানুক্রম), তারপর প্রতিটি অধ্যায়ের শুরুর পাতা এবং প্রতিটি গান নতুন পাতায়। পাতা A4 সাইজের, সূচিতে পৃষ্ঠা নম্বর বসে যাবে। ইউটিউব লিংক থাকলে গানের নিচে QR কোড ছাপা হবে।</p>
+<p class="hint">কভার ও অধ্যায়ভিত্তিক সূচিপত্র, তারপর প্রতিটি অধ্যায়ের শুরুর পাতা এবং প্রতিটি গান নতুন পাতায়। সব গানের পরে বইয়ের শেষে গীতিকার সূচি ও বর্ণানুক্রমিক সূচি। পাতা A4 সাইজের, সূচিতে পৃষ্ঠা নম্বর বসে যাবে। ইউটিউব লিংক থাকলে গানের নিচে QR কোড ছাপা হবে।</p>
 <label>মান<select id="p-q"><option value="1.6">সাধারণ (ছোট ফাইল)</option><option value="2.2" selected>ছাপার মান (বড় ফাইল)</option></select></label>
 <div class="acts"><button data-act="close">বন্ধ</button><button data-act="prev"${n?'':' disabled'}>প্রিভিউ</button><button class="pri" data-act="pdf"${n?'':' disabled'}>PDF ডাউনলোড</button></div>
 <p id="pst" class="hint" style="margin-top:12px">${n?'':'আগে কিছু গান যোগ করুন।'}</p>
@@ -380,8 +380,6 @@ async function buildBook(){
   newPage('','cover');
   cur.innerHTML=`<div class="cvw"><div class="cvf">${ORN('#e9c9cf')}<h1>${esc(b.title||'গানের বই')}</h1>${b.subtitle?`<p class="cvs">${esc(b.subtitle)}</p>`:''}${ORN('#e9c9cf')}${b.compiler?`<p class="cvc">সংকলন ও সম্পাদনা<br><b>${esc(b.compiler)}</b></p>`:''}<p class="cvn">${bn(n)}টি গান · ${bn(gs.length)}টি অধ্যায়</p></div></div>`;
   index('সূচিপত্র','অধ্যায় অনুযায়ী, প্রতিটি অধ্যায়ের গান বর্ণানুক্রমে',gs,true);
-  index('গীতিকার সূচি','গীতিকারের নাম বর্ণানুক্রমে, প্রত্যেকের নিচে তাঁর লেখা গান',byLyricist(S.songs),false);
-  index('বর্ণানুক্রমিক সূচি','অধ্যায় নির্বিশেষে সব গান বর্ণানুক্রমে',byLetter(S.songs),false);
   const chPage={},sPage={};
   gs.forEach((g,gi)=>{
     newPage(g.name);chPage[g.key]=pages.length;
@@ -401,6 +399,8 @@ async function buildBook(){
       if(yt){const src=qr(yt);put(mk('ytw',`<a class="yt" href="${esc(yt)}">${src?`<img src="${src}" alt="">`:''}<span><b>গানটি শুনুন</b><small>${esc(yt)}</small></span></a>`),cont)}
     });
   });
+  index('গীতিকার সূচি','গীতিকারের নাম বর্ণানুক্রমে, প্রত্যেকের নিচে তাঁর লেখা গান',byLyricist(S.songs),false);
+  index('বর্ণানুক্রমিক সূচি','অধ্যায় নির্বিশেষে সব গান বর্ণানুক্রমে',byLetter(S.songs),false);
   host.querySelectorAll('[data-s]').forEach(x=>x.textContent=bn(sPage[x.dataset.s]||''));
   host.querySelectorAll('[data-ch]').forEach(x=>x.textContent=bn(chPage[x.dataset.ch]||''));
   pages.forEach((p,i)=>{if(!i)return;const f=p.el.lastChild;f.firstChild.textContent=p.label||b.title;f.lastChild.textContent=bn(i+1)});
